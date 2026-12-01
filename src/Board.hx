@@ -1,4 +1,4 @@
-package mods.heroes_info;
+package mods.hall_of_heroes;
 
 import brain.uI.UIButton;
 import dBGlobals.DBGlobal;
@@ -14,7 +14,7 @@ import openfl.text.TextField;
 import openfl.text.TextFormatAlign;
 
 /**
- * The Heroes Information board: the game's town popup stretched to a table of the eight heroes, with
+ * The Hall of Heroes board: the game's town popup stretched to a table of the eight heroes, with
  * three tabs: Ultimate Rampage trophies, boss trophies, experience. Layout after Ultimate Records'.
  */
 class Board {
@@ -30,7 +30,7 @@ class Board {
 
 	static inline final POPUP_LAYER = 105;
 
-	static inline final NAV_LAYER = "HEROES_INFORMATION";
+	static inline final NAV_LAYER = "HALL_OF_HEROES";
 
 	static inline final MARGIN = 36.0;
 
@@ -179,7 +179,7 @@ class Board {
 		title.height = 42;
 		title.x = CX - title.width / 2;
 		title.y = banner.y - 17;
-		title.text = "HEROES INFORMATION";
+		title.text = "HALL OF HEROES";
 
 		var cross:MovieClip = cast frame.getChildByName("close");
 		cross.x = CX + W / 2 - 6;

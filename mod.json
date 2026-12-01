@@ -1,6 +1,6 @@
 {
-  "id": "heroes_info",
-  "name": "Heroes Info",
+  "id": "hall_of_heroes",
+  "name": "Hall of Heroes",
   "description": "Every hero's trophies, level and XP on one board, and this week's UR kill switches.",
   "version": "1.0.0",
   "author": "RB7",

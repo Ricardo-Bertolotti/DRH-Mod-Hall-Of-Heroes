@@ -1,11 +1,11 @@
-# Heroes Info
+# Hall of Heroes
 
 A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe), made from [DRH-Mods-Template](https://github.com/Tutez64/DRH-Mods-Template).
 
 <!-- drh:show -->
 Every hero's trophies, level and experience on one board, and this week's Ultimate Rampage kill switches.
 
-A round button (level star, trophy, ascension star) under the options button opens the **HEROES INFORMATION** board, in town and in dungeons. In town it sits under Ultimate Records' button when that mod is on. Four tabs, and the board opens on the last one you looked at:
+A round button (level star, trophy, ascension star) under the options button opens the **HALL OF HEROES** board, in town and in dungeons. In town it sits under Ultimate Records' button when that mod is on. Four tabs, and the board opens on the last one you looked at:
 
 - **UR Trophies**: each hero's trophy for each Ultimate Rampage map, with levels and ascensions.
 - **Boss Trophies**: each hero's trophy for each campaign boss.

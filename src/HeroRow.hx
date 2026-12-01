@@ -1,4 +1,4 @@
-package mods.heroes_info;
+package mods.hall_of_heroes;
 
 /** One hero's column on the board. A class: the game's mod compiler does not take named typedefs. */
 class HeroRow {

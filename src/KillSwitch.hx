@@ -1,4 +1,4 @@
-package mods.heroes_info;
+package mods.hall_of_heroes;
 
 /** One of this week's kill switches of an Ultimate Rampage map. A class: the mod compiler takes no named typedefs. */
 class KillSwitch {

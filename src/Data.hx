@@ -1,4 +1,4 @@
-package mods.heroes_info;
+package mods.hall_of_heroes;
 
 import facade.DBFacade;
 import facade.GameMasterLocale;

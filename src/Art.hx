@@ -1,4 +1,4 @@
-package mods.heroes_info;
+package mods.hall_of_heroes;
 
 import brain.assetRepository.AssetLoadingComponent;
 import brain.assetRepository.SwfAsset;

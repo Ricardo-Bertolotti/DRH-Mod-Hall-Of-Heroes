@@ -1,4 +1,4 @@
-package mods.heroes_info;
+package mods.hall_of_heroes;
 
 import brain.stateMachine.State;
 import brain.stateMachine.StateMachine;
@@ -13,7 +13,7 @@ import stateMachine.mainStateMachine.RunState;
 import town.HomeState;
 
 /**
- * Heroes Information: a round button (a trophy with the purple ascension star) opens a board of every
+ * Hall of Heroes: a round button (a trophy with the purple ascension star) opens a board of every
  * hero's trophies (Ultimate Rampage and campaign bosses), level, ascension and experience, and this
  * week's kill switches of each Ultimate Rampage map. In town it
  * sits under Ultimate Records' button, in a dungeon under the options button. Everything is read from
