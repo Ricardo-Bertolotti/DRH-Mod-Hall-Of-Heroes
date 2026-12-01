@@ -1,10 +1,176 @@
 package mods.heroes_info;
 
+import brain.stateMachine.State;
+import brain.stateMachine.StateMachine;
+import brain.uI.UIButton;
+import dBGlobals.DBGlobal;
+import facade.DBFacade;
 import mods.api.Context;
 import mods.api.Mod;
+import openfl.display.MovieClip;
+import openfl.display.Sprite;
+import stateMachine.mainStateMachine.RunState;
+import town.HomeState;
 
+/**
+ * Heroes Information: a round button (a trophy with the purple ascension star) opens a board of every
+ * hero's trophies (Ultimate Rampage and campaign bosses), level, ascension and experience, and this
+ * week's kill switches of each Ultimate Rampage map. In town it
+ * sits under Ultimate Records' button, in a dungeon under the options button. Everything is read from
+ * what the game holds once the account is in: nothing is sent.
+ */
 class Main extends Mod {
-	override public function init(context:Context):Void {
-		context.log("loaded");
+	static inline final BUTTON_X = 1861.0;
+
+	/** The column of round buttons under the options one: the first slot, and the one under it. */
+	static inline final FIRST_SLOT_Y = 236.0;
+
+	static inline final SECOND_SLOT_Y = 322.0;
+
+	/** Ultimate Records' id: when it runs, its button has the town's first slot. */
+	static inline final ULTIMATE_RECORDS = "ultimate_records";
+
+	/** Where the button belongs: in town or in a dungeon, or nowhere. */
+	static inline final NOWHERE = 0;
+
+	static inline final TOWN = 1;
+
+	static inline final DUNGEON = 2;
+
+	static inline final BUTTON_SCALE = 1.19;
+
+	static inline final LAYER = 50;
+
+	var ctx:Context;
+
+	var facade:Null<DBFacade>;
+
+	var art:Null<Art>;
+
+	var board:Null<Board>;
+
+	var button:Null<UIButton>;
+
+	var buttonClip:Null<MovieClip>;
+
+	var place:Int = NOWHERE;
+
+	override public function init(ctx:Context):Void {
+		this.ctx = ctx;
+		// This event also fires for every monster's AI state: two class checks, nothing else.
+		ctx.core.onStateEnter(function(_, state:State) {
+			if (Std.isOfType(state, HomeState))
+				placeButton(TOWN);
+			else if (Std.isOfType(state, RunState))
+				placeButton(DUNGEON);
+		});
+		ctx.core.onStateExit(function(_, state:State) {
+			if (Std.isOfType(state, HomeState) || Std.isOfType(state, RunState)) {
+				closeBoard();
+				placeButton(NOWHERE);
+			}
+		});
+	}
+
+	override public function ready(ctx:Context):Void {
+		loadTab();
+		facade = ctx.core.facade;
+		new Art(facade, function(loaded:Art) {
+			art = loaded;
+			placeButton(place);
+		});
+	}
+
+	override public function dispose():Void {
+		closeBoard();
+		placeButton(NOWHERE);
+		if (art != null)
+			art.destroy();
+	}
+
+	function placeButton(where:Int):Void {
+		place = where;
+		if (buttonClip != null) {
+			if (button != null)
+				button.destroy();
+			facade.sceneGraphManager.removeChild(buttonClip);
+			button = null;
+			buttonClip = null;
+		}
+		if (where == NOWHERE || art == null || !art.ready || facade == null)
+			return;
+		// In town, under Ultimate Records' button when that mod runs; else in the first slot.
+		var y = where == TOWN && ctx.isActive(ULTIMATE_RECORDS) ? SECOND_SLOT_Y : FIRST_SLOT_Y;
+		var clip = art.roundButton();
+		var up:MovieClip = cast clip.getChildByName("up");
+		if (up != null) {
+			// The gear is drawn last, over the frame and its gold ring: the icon takes its place. The blue
+			// level star on the left, the purple ascension star on the right, the golden trophy in front.
+			if (up.numChildren > 2)
+				up.getChildAt(up.numChildren - 1).visible = false;
+			var level = new Sprite();
+			level.x = -11;
+			level.y = 1;
+			art.levelStar("", 22, level);
+			up.addChild(level);
+			var ascension = new Sprite();
+			ascension.x = 11;
+			ascension.y = 1;
+			art.star("", 20, ascension);
+			up.addChild(ascension);
+			var cup = new Sprite();
+			cup.y = -2;
+			art.trophy(30, cup, true);
+			up.addChild(cup);
+		}
+		clip.x = BUTTON_X;
+		clip.y = y;
+		clip.scaleX = clip.scaleY = BUTTON_SCALE;
+		facade.sceneGraphManager.addChild(clip, LAYER);
+		buttonClip = clip;
+		button = new UIButton(facade, clip);
+		button.rolloverFilter = DBGlobal.UI_ROLLOVER_FILTER;
+		button.releaseCallback = openBoard;
+	}
+
+	function openBoard():Void {
+		var account = ctx.state.account;
+		if (board != null || art == null || facade == null || account == null)
+			return;
+		board = new Board(facade, art, new Data(facade, account), lastTab, rememberTab, function() board = null);
+	}
+
+	/** The board's tab last shown, kept in the mod's data folder so it opens there next time. */
+	var lastTab:Int = 0;
+
+	function tabFile():String
+		return ctx.data + "/board.json";
+
+	function loadTab():Void {
+		try {
+			if (sys.FileSystem.exists(tabFile())) {
+				var tab = Std.parseInt(Std.string(haxe.Json.parse(sys.io.File.getContent(tabFile())).tab));
+				if (tab != null)
+					lastTab = tab;
+			}
+		} catch (e:Dynamic) {
+			ctx.log("board.json unreadable, opening the first tab: " + e);
+		}
+	}
+
+	function rememberTab(tab:Int):Void {
+		if (tab == lastTab)
+			return;
+		lastTab = tab;
+		try {
+			sys.io.File.saveContent(tabFile(), haxe.Json.stringify({tab: tab}));
+		} catch (e:Dynamic) {
+			ctx.log("could not save the board's tab: " + e);
+		}
+	}
+
+	function closeBoard():Void {
+		if (board != null)
+			board.close();
 	}
 }
