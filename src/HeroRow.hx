@@ -23,7 +23,7 @@ class HeroRow {
 
 	public var nextXp:Int = -1;
 
-	/** At the most this ascension allows: more XP waits for the next ascension. */
+	/** At the most this ascension allows: more XP is lost, as ascending starts again at level 1. */
 	public var capped:Bool = false;
 
 	public var urTrophies:Array<Bool> = [];

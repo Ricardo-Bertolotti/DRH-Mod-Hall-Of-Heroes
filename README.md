@@ -3,19 +3,38 @@
 A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe), made from [DRH-Mods-Template](https://github.com/Tutez64/DRH-Mods-Template).
 
 <!-- drh:show -->
-Every hero's trophies, level and experience on one board, and this week's Ultimate Rampage kill switches.
+Every hero's trophies, level and experience on one board, and the Ultimate Rampage kill switches.
 
 A round button (level star, trophy, ascension star) under the options button opens the **HALL OF HEROES** board, in town and in dungeons. In town it sits under Ultimate Records' button when that mod is on. Four tabs, and the board opens on the last one you looked at:
 
-- **UR Trophies**: each hero's trophy for each Ultimate Rampage map, with levels and ascensions.
-- **Boss Trophies**: each hero's trophy for each campaign boss.
-- **Kill Switches**: each Ultimate Rampage map's kill switches this week, with the floor they start on. Point at one to read what it does.
-- **Experience**: level, XP, the next level, and the XP banked at the level cap.
+- **UR Trophies**: each hero's level, ascension and trophy count on top, then the trophy for each Ultimate Rampage map.
+- **Boss Trophies**: each hero's trophy for each campaign boss. Both trophy pages say how many trophies there are in all; trophies stay after ascending.
+- **Kill Switches**: three views, and the board remembers your choice. **By map** and **By floor** show this week's kill switches of each Ultimate Rampage map with the floor they start on (point at one to read what it does), and the floors worth knowing: 16 (a Legendary Chest), 21 (25 gems) and 55, the last; **All** is a guide to every kill switch in the game and what it does. **Full screen** shows only the table, laid out to fill your whole screen, for your own screenshot; **Return** or a double click brings the board back.
+- **Experience**: level, XP, the next level, the XP lost past the level cap, and a short guide to the level cap and ascension.
 
 Each page shows its total at the top left. A hero you have not unlocked yet shows its shop price.
 
+Setting in MODS: **Dungeon button** (on by default) shows the button in dungeons too; turn it off to keep it in town only.
+
+In a dungeon, a click on the board never moves or attacks with your hero.
+
 Display only: everything is read from what the game already holds, and nothing is sent to the server. No key is bound.
 <!-- /drh:show -->
+
+## Changelog
+
+### 2.0.0
+
+- UR Trophies: level, ascension and trophy count moved to the top, under the heroes.
+- Both trophy pages: trophies stay after ascending, and how many there are in all.
+- Kill Switches: By map and By floor views of this week, and All, a guide to every kill switch; your choice is remembered.
+- Kill Switches: Full screen, only the table over your whole screen for your own screenshot; Return or a double click brings the board back.
+- Kill Switches: the floors worth knowing (16, 21 and 55, the last) under this week's kill switches.
+- While the board is open, Esc is only the board's: it no longer reaches the game's menu.
+- Experience: XP past the level cap is lost when ascending (it was shown as banked), and a guide to the level cap and ascension.
+- New setting: Dungeon button, to keep the button in town only.
+- In a dungeon, clicks on the board no longer move or attack with your hero.
+- Fixed: leaving town or a floor ending with the board open could leave a controller stuck in menu mode (the stick no longer moved the hero) until a restart.
 
 Layout after the [Ultimate Records](https://github.com/THEYAKUZI/DRH-Mod-Records) mod by THEYAKUZI.
 

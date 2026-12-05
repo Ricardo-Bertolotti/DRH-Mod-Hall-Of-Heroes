@@ -7,6 +7,7 @@ import dBGlobals.DBGlobal;
 import facade.DBFacade;
 import mods.api.Context;
 import mods.api.Mod;
+import mods.api.settings.Flag;
 import openfl.display.MovieClip;
 import openfl.display.Sprite;
 import stateMachine.mainStateMachine.RunState;
@@ -55,8 +56,17 @@ class Main extends Mod {
 
 	var place:Int = NOWHERE;
 
+	/** Off: no button in dungeons, only in town. */
+	var dungeonButton:Flag;
+
 	override public function init(ctx:Context):Void {
 		this.ctx = ctx;
+		dungeonButton = ctx.settings.flag("dungeon_button", "Dungeon button", "Show the board's button in dungeons too.", true);
+		dungeonButton.onChange(function(_) {
+			ctx.log("dungeon button " + (dungeonButton.value ? "on" : "off"));
+			if (place == DUNGEON)
+				placeButton(DUNGEON);
+		});
 		// This event also fires for every monster's AI state: two class checks, nothing else.
 		ctx.core.onStateEnter(function(_, state:State) {
 			if (Std.isOfType(state, HomeState))
@@ -66,7 +76,7 @@ class Main extends Mod {
 		});
 		ctx.core.onStateExit(function(_, state:State) {
 			if (Std.isOfType(state, HomeState) || Std.isOfType(state, RunState)) {
-				closeBoard();
+				closeBoard(true);
 				placeButton(NOWHERE);
 			}
 		});
@@ -97,7 +107,7 @@ class Main extends Mod {
 			button = null;
 			buttonClip = null;
 		}
-		if (where == NOWHERE || art == null || !art.ready || facade == null)
+		if (where == NOWHERE || (where == DUNGEON && !dungeonButton.value) || art == null || !art.ready || facade == null)
 			return;
 		// In town, under Ultimate Records' button when that mod runs; else in the first slot.
 		var y = where == TOWN && ctx.isActive(ULTIMATE_RECORDS) ? SECOND_SLOT_Y : FIRST_SLOT_Y;
@@ -137,21 +147,30 @@ class Main extends Mod {
 		var account = ctx.state.account;
 		if (board != null || art == null || facade == null || account == null)
 			return;
-		board = new Board(facade, art, new Data(facade, account), lastTab, rememberTab, function() board = null);
+		board = new Board(facade, art, new Data(facade, account), lastTab, rememberTab, lastView, rememberView, function() board = null);
 	}
 
-	/** The board's tab last shown, kept in the mod's data folder so it opens there next time. */
+	/**
+	 * The board's tab last shown and the kill switches' view last chosen, kept in the mod's data folder so
+	 * the board opens the same way next time. Written only when one changes.
+	 */
 	var lastTab:Int = 0;
 
-	function tabFile():String
+	var lastView:Int = 0;
+
+	function boardFile():String
 		return ctx.data + "/board.json";
 
 	function loadTab():Void {
 		try {
-			if (sys.FileSystem.exists(tabFile())) {
-				var tab = Std.parseInt(Std.string(haxe.Json.parse(sys.io.File.getContent(tabFile())).tab));
+			if (sys.FileSystem.exists(boardFile())) {
+				var saved:Dynamic = haxe.Json.parse(sys.io.File.getContent(boardFile()));
+				var tab = Std.parseInt(Std.string(saved.tab));
+				var view = Std.parseInt(Std.string(saved.view));
 				if (tab != null)
 					lastTab = tab;
+				if (view != null)
+					lastView = view;
 			}
 		} catch (e:Dynamic) {
 			ctx.log("board.json unreadable, opening the first tab: " + e);
@@ -162,15 +181,31 @@ class Main extends Mod {
 		if (tab == lastTab)
 			return;
 		lastTab = tab;
+		save();
+	}
+
+	function rememberView(view:Int):Void {
+		if (view == lastView)
+			return;
+		lastView = view;
+		save();
+	}
+
+	function save():Void {
 		try {
-			sys.io.File.saveContent(tabFile(), haxe.Json.stringify({tab: tab}));
+			sys.io.File.saveContent(boardFile(), haxe.Json.stringify({tab: lastTab, view: lastView}));
 		} catch (e:Dynamic) {
-			ctx.log("could not save the board's tab: " + e);
+			ctx.log("could not save the board's tab and view: " + e);
 		}
 	}
 
-	function closeBoard():Void {
-		if (board != null)
-			board.close();
+	/** `leaving`: the town or the dungeon is ending, and the board takes the game's layers under it along. */
+	function closeBoard(leaving:Bool = false):Void {
+		if (board == null)
+			return;
+		var closing = board;
+		closing.close(leaving);
+		if (closing.freed.length > 0)
+			ctx.log("board closed on leaving; gave the game back its menu layers: " + closing.freed.join(", "));
 	}
 }

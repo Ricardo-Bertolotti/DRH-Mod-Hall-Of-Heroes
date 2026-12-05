@@ -117,14 +117,30 @@ class Data {
 			var modifier:GMDungeonModifier = cast game.gameMaster.dungeonModifierById.itemFor(detail.modifiers[i]);
 			if (modifier == null)
 				continue;
-			var name = GameMasterLocale.getGameMasterSubString("DUNGEON_MODIFIER_NAME", modifier.Constant);
-			var description = GameMasterLocale.getGameMasterSubString("DUNGEON_MODIFIER_DESCRIPTION", modifier.Constant);
-			var floor = dungeon != null && i < dungeon.DModFloorStart.length ? (dungeon.DModFloorStart[i] : Int) : 0;
-			out.push(new KillSwitch(name == null || name == "" ? modifier.Constant : name.toUpperCase(),
-				description == null || description == "" ? (modifier.Description == null ? "" : modifier.Description) : description, floor,
-				modifier.IconFilepath, modifier.IconName));
+			out.push(killSwitch(modifier, dungeon != null && i < dungeon.DModFloorStart.length ? (dungeon.DModFloorStart[i] : Int) : 0));
 		}
 		return out;
+	}
+
+	/** Every kill switch the game has, in its order, whatever the week: for the tab's guide. */
+	public static function allKillSwitches(game:DBFacade):Array<KillSwitch> {
+		var modifiers:Array<GMDungeonModifier> = [];
+		for (item in game.gameMaster.dungeonModifierById.toArray()) {
+			var modifier:GMDungeonModifier = cast item;
+			if (modifier != null)
+				modifiers.push(modifier);
+		}
+		modifiers.sort((a, b) -> a.Id < b.Id ? -1 : a.Id > b.Id ? 1 : 0);
+		return [for (modifier in modifiers) killSwitch(modifier, 0)];
+	}
+
+	/** A kill switch's name and description as the game's battle pop-up shows them. */
+	static function killSwitch(modifier:GMDungeonModifier, floor:Int):KillSwitch {
+		var name = GameMasterLocale.getGameMasterSubString("DUNGEON_MODIFIER_NAME", modifier.Constant);
+		var description = GameMasterLocale.getGameMasterSubString("DUNGEON_MODIFIER_DESCRIPTION", modifier.Constant);
+		return new KillSwitch(name == null || name == "" ? modifier.Constant : name.toUpperCase(),
+			description == null || description == "" ? (modifier.Description == null ? "" : modifier.Description) : description, floor,
+			modifier.IconFilepath, modifier.IconName);
 	}
 
 	/** The shop's price of a hero, from its offer. */
