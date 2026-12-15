@@ -85,11 +85,12 @@ class Data {
 		hero.level = owned.level;
 		hero.ascension = info.mAscensionLevel;
 		hero.xp = info.experience;
-		var table = info.gmHero.ExperienceToLevel;
-		if (hero.level >= 1 && hero.level - 1 < table.length)
-			hero.levelXp = table[hero.level - 1].mExperience;
-		if (hero.level < table.length)
-			hero.nextXp = table[hero.level].mExperience;
+		// The game's own reading of its XP table: each entry is the most XP a level holds, so a level starts
+		// one past the entry before it.
+		var gmHero = info.gmHero;
+		var index = gmHero.getLevelIndex(hero.xp, hero.ascension);
+		hero.levelXp = index > 0 ? gmHero.getExpFromIndex(index - 1) : 0;
+		hero.nextXp = gmHero.getExpFromIndex(index);
 		hero.capped = (hero.level : UInt) >= GMHero.maxLevelForAscension(info.mAscensionLevel);
 		// The trophy mask is the hero's for good; the map completion one starts over at each ascension.
 		hero.urTrophies = [for (map in urMaps) map != null && info.hasTrophy(map.BitIndex)];

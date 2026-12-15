@@ -5,7 +5,7 @@ A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe
 <!-- drh:show -->
 Every hero's trophies, level and experience on one board, and the Ultimate Rampage kill switches.
 
-A round button (level star, trophy, ascension star) under the options button opens the **HALL OF HEROES** board, in town and in dungeons. In town it sits under Ultimate Records' button when that mod is on. Four tabs, and the board opens on the last one you looked at:
+A round button (level star, trophy, ascension star) under the options button opens the **HALL OF HEROES** board, in town and in dungeons. It sits under Ultimate Records' button when that mod is on. Four tabs, and the board opens on the last one you looked at:
 
 - **UR Trophies**: each hero's level, ascension and trophy count on top, then the trophy for each Ultimate Rampage map.
 - **Boss Trophies**: each hero's trophy for each campaign boss. Both trophy pages say how many trophies there are in all; trophies stay after ascending.
@@ -18,10 +18,18 @@ Setting in MODS: **Dungeon button** (on by default) shows the button in dungeons
 
 In a dungeon, a click on the board never moves or attacks with your hero.
 
-Display only: everything is read from what the game already holds, and nothing is sent to the server. No key is bound.
+Display only: everything is read from what the game already holds, and nothing is sent to the server. The **I** key opens or closes the board (rebind it under CONTROLS).
 <!-- /drh:show -->
 
 ## Changelog
+
+### 2.1.0
+
+- In dungeons too, the button sits under Ultimate Records' button when that mod is on (it has a dungeon button from 0.1.6).
+- Experience: NEXT LEVEL AT and TO NEXT LEVEL showed the level after next; they now match the game.
+- Experience: each ascension gives 5% more XP from enemies killed, up to 50%.
+- Experience: after ascending, the floor 20 gems can be won again the same week, as the chests.
+- New key: I opens or closes the board, where its button shows.
 
 ### 2.0.0
 

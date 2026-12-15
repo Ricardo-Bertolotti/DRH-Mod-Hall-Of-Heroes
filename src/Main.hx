@@ -10,14 +10,15 @@ import mods.api.Mod;
 import mods.api.settings.Flag;
 import openfl.display.MovieClip;
 import openfl.display.Sprite;
+import openfl.ui.Keyboard;
 import stateMachine.mainStateMachine.RunState;
 import town.HomeState;
 
 /**
  * Hall of Heroes: a round button (a trophy with the purple ascension star) opens a board of every
  * hero's trophies (Ultimate Rampage and campaign bosses), level, ascension and experience, and this
- * week's kill switches of each Ultimate Rampage map. In town it
- * sits under Ultimate Records' button, in a dungeon under the options button. Everything is read from
+ * week's kill switches of each Ultimate Rampage map. It sits under
+ * Ultimate Records' button when that mod runs, else under the options button. Everything is read from
  * what the game holds once the account is in: nothing is sent.
  */
 class Main extends Mod {
@@ -28,7 +29,7 @@ class Main extends Mod {
 
 	static inline final SECOND_SLOT_Y = 322.0;
 
-	/** Ultimate Records' id: when it runs, its button has the town's first slot. */
+	/** Ultimate Records' id: when it runs, its button has the first slot. */
 	static inline final ULTIMATE_RECORDS = "ultimate_records";
 
 	/** Where the button belongs: in town or in a dungeon, or nowhere. */
@@ -56,6 +57,9 @@ class Main extends Mod {
 
 	var place:Int = NOWHERE;
 
+	/** Where the button went last, to log only a change. */
+	var inSecondSlot:Bool = false;
+
 	/** Off: no button in dungeons, only in town. */
 	var dungeonButton:Flag;
 
@@ -66,6 +70,13 @@ class Main extends Mod {
 			ctx.log("dungeon button " + (dungeonButton.value ? "on" : "off"));
 			if (place == DUNGEON)
 				placeButton(DUNGEON);
+		});
+		// I opens or closes the board wherever its button shows; the player can rebind it under CONTROLS.
+		ctx.keys.action("board", "Heroes board", "Opens or closes the Hall of Heroes board.", Keyboard.I).onPress(function() {
+			if (board != null)
+				closeBoard();
+			else if (buttonClip != null)
+				openBoard();
 		});
 		// This event also fires for every monster's AI state: two class checks, nothing else.
 		ctx.core.onStateEnter(function(_, state:State) {
@@ -109,8 +120,13 @@ class Main extends Mod {
 		}
 		if (where == NOWHERE || (where == DUNGEON && !dungeonButton.value) || art == null || !art.ready || facade == null)
 			return;
-		// In town, under Ultimate Records' button when that mod runs; else in the first slot.
-		var y = where == TOWN && ctx.isActive(ULTIMATE_RECORDS) ? SECOND_SLOT_Y : FIRST_SLOT_Y;
+		// Under Ultimate Records' button when that mod runs, in town and in dungeons.
+		var second = ctx.isActive(ULTIMATE_RECORDS);
+		if (second != inSecondSlot) {
+			inSecondSlot = second;
+			ctx.log("button in the " + (second ? "second slot, under Ultimate Records'" : "first slot"));
+		}
+		var y = second ? SECOND_SLOT_Y : FIRST_SLOT_Y;
 		var clip = art.roundButton();
 		var up:MovieClip = cast clip.getChildByName("up");
 		if (up != null) {

@@ -18,7 +18,7 @@ class HeroRow {
 
 	public var xp:Int = 0;
 
-	/** XP the current level started at, and the next level's; -1 at the table's end. */
+	/** XP the current level starts at, and the next level's; -1 when unknown. */
 	public var levelXp:Int = 0;
 
 	public var nextXp:Int = -1;
