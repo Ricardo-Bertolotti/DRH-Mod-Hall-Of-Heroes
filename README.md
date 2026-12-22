@@ -27,6 +27,13 @@ Display only: everything is read from what the game already holds, and nothing i
 
 ## Changelog
 
+### 2.2.1
+
+- The maps' pictures now come from the game's own world map.
+- Boss Trophies shows each boss's icon.
+- The Ultimate Rampage maps are in A to Z order.
+- Long kill switch names no longer break in the middle of a word.
+
 ### 2.2.0
 
 - Click a hero, a map or a boss to show only that one, with Ctrl for more than one.

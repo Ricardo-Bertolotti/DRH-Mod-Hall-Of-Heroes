@@ -101,7 +101,7 @@ class Main extends Mod {
 	override public function ready(ctx:Context):Void {
 		loadTab();
 		facade = ctx.core.facade;
-		new Art(facade, ctx.resources, function(loaded:Art) {
+		new Art(facade, function(loaded:Art) {
 			art = loaded;
 			placeButton(place);
 		});

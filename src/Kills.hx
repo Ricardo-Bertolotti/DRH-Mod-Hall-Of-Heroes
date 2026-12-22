@@ -197,10 +197,22 @@ class Kills {
 				var kill = switches[k];
 				cell(kill, x, y, width - 2, row, (width - 2) / 2, iconTop + size / 2, size);
 				var name = ui.art.text(true, font, Ui.WHITE, width - 2, TextFormatAlign.CENTER);
+				// A size its longest word fits at, or that word would break in two.
+				var fits = font;
+				for (word in kill.name.split(" ")) {
+					name.text = word;
+					if (name.textWidth > width - 7)
+						fits = Std.int(Math.min(fits, font * (width - 7) / name.textWidth));
+				}
 				name.multiline = true;
 				name.wordWrap = true;
 				name.height = lines + 8;
 				name.text = kill.name;
+				if (fits < font) {
+					var format = name.getTextFormat();
+					format.size = fits;
+					name.setTextFormat(format);
+				}
 				name.x = x;
 				name.y = y + iconTop + size + 1;
 				ui.texts.addChild(name);
@@ -220,7 +232,7 @@ class Kills {
 		head.graphics.beginFill(0x000000, 0);
 		head.graphics.drawRect(0, 0, width, PICTURE + 20);
 		head.graphics.endFill();
-		ui.mapPicture(m, (width - PICTURE) / 2, 1, PICTURE, chosen, shown, head);
+		ui.nodePicture(Data.UR_PICTURES[m], (width - PICTURE) / 2, 1, PICTURE, chosen, shown, head);
 		Ui.clickable(head, function(ctrl:Bool) pickMaps(Picks.clicked(picks.maps, m, ctrl)));
 		ui.body.addChild(head);
 		var name = ui.art.text(true, 10, !shown ? Ui.DIM : chosen ? Ui.WHITE : Ui.GOLD, width, TextFormatAlign.CENTER);
@@ -247,7 +259,7 @@ class Kills {
 		y += 22;
 		var row = ui.bare ? Math.max(38.0, (fullRowsEnd() - y) / Data.UR_NAMES.length) : 38.0;
 		for (m in 0...Data.UR_NAMES.length) {
-			ui.rowChoice(Data.UR_NAMES[m], y, row, m, picks.maps, m, pickMaps);
+			ui.rowChoice(Data.UR_NAMES[m], y, row, m, picks.maps, Data.UR_PICTURES[m], pickMaps);
 			var switches = Picks.shows(picks.maps, m) ? data.killSwitches[m] : [];
 			if (switches.length == 0 && Picks.shows(picks.maps, m))
 				ui.value("-", first + width / 2, y, row, Ui.DIM);

@@ -71,7 +71,7 @@ class Tables {
 			y = ui.line(y + 4) + 2;
 		}
 		for (r in 0...rows.length) {
-			ui.rowChoice(rows[r], y, rowHeight, r, picked, ur ? r : -1, function(chosen:Array<Int>) {
+			ui.rowChoice(rows[r], y, rowHeight, r, picked, ur ? Data.UR_PICTURES[r] : data.bosses[r].Constant, function(chosen:Array<Int>) {
 				keep(chosen);
 				redraw();
 			});

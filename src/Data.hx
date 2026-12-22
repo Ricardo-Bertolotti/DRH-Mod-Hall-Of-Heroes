@@ -21,12 +21,19 @@ class Data {
 		"BERSERKER", "RANGER", "SORCERER", "BATTLE CHEF", "VAMPIRE HUNTER", "GHOST SAMURAI", "PYROMANCER", "DRAGON KNIGHT"
 	];
 
+	/** The Ultimate Rampage maps, in A to Z order of the names the game shows. */
 	public static final UR_MAPS:Array<String> = [
-		"INFINITE_ARENA", "INFINITE_CATACOMBS", "INFINITE_PRISON", "INFINITE_ICE_CAVES", "INFINITE_VILLAGE", "INFINITE_TEMPLE", "INFINITE_DINO",
-		"INFINITE_AZTECH", "INFINITE_TRIBAL"
+		"INFINITE_ARENA", "INFINITE_CATACOMBS", "INFINITE_VILLAGE", "INFINITE_ICE_CAVES", "INFINITE_DINO", "INFINITE_TEMPLE", "INFINITE_TRIBAL",
+		"INFINITE_PRISON", "INFINITE_AZTECH"
 	];
 
-	public static final UR_NAMES:Array<String> = ["ARENA", "BARROWS", "PRISON", "CAVERNS", "BATTLEHEIM", "FROSTGAARD", "DINO PARK", "RUINS", "JUNGLE"];
+	public static final UR_NAMES:Array<String> = ["ARENA", "BARROWS", "BATTLEHEIM", "CAVERNS", "DINO PARK", "FROSTGAARD", "JUNGLE", "PRISON", "RUINS"];
+
+	/** Whose picture stands for each of them: its campaign boss's, and the Ruins' own. */
+	public static final UR_PICTURES:Array<String> = [
+		"ARENA_BOSS_2", "CATACOMBS_BOSS", "NORDIC_VILLAGE_BOSS", "ICE_CAVES_BOSS", "DINO_BOSS", "TEMPLE_BOSS", "TRIBAL_BOSS", "PRISON_BOSS",
+		"INFINITE_AZTECH"
+	];
 
 	/** The campaign's boss maps, in the game's order, and their names as the game shows them. */
 	public var bosses(default, null):Array<GMMapNode> = [];

@@ -5,6 +5,7 @@ import brain.assetRepository.SwfAsset;
 import brain.uI.UIObject;
 import brain.utils.ColorMatrix;
 import facade.DBFacade;
+import gameMasterDictionary.GMMapNode;
 import gameMasterDictionary.GMSkin;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
@@ -23,7 +24,7 @@ import openfl.text.TextFormatAlign;
 /**
  * The game's own art: from its town swf the popup, its tab and round buttons, its fonts, the hero
  * icons, the hero tooltip's blue level star and the friend slot's purple ascension star; from its map
- * swf the world map's golden trophy. Layout after Ultimate Records'.
+ * swf the world map's golden trophy and the bosses' icons. Layout after Ultimate Records'.
  */
 class Art {
 	static inline final TOWN_SWF = "Resources/Art2D/UI/db_UI_town.swf";
@@ -43,6 +44,19 @@ class Art {
 
 	static inline final CUP_PIXELS = 64;
 
+	/** The Ruins have no campaign boss: their picture is the pyramid on the world map. */
+	static inline final RUINS = "INFINITE_AZTECH";
+
+	/** The pyramid of the Ruins on the world map's own picture: its centre and the side of the square around it. */
+	static inline final PYRAMID_X = 9546.0;
+
+	static inline final PYRAMID_Y = 820.0;
+
+	static inline final PYRAMID_SIDE = 165.0;
+
+	/** A picture, twice the largest size it shows at. */
+	static inline final PICTURE_PIXELS = 84;
+
 	static inline final OUTLINE = 0x330000;
 
 	/** The world map's trophy, drawn once; null until the map's swf is in, or if it has none. */
@@ -57,11 +71,8 @@ class Art {
 	/** Loads the hero and kill switch icons, only while a board shows them. */
 	var iconLoader:Null<AssetLoadingComponent>;
 
-	/** The mod's own pictures of the maps, in `Data.UR_MAPS`' order, only while a board shows them. */
-	var mapPictures:Null<Array<Null<BitmapData>>>;
-
-	/** The mod's Resources folder. */
-	var resources:String;
+	/** The bosses' and the Ruins' pictures by constant, drawn once from the world map; the maps show their boss's. */
+	var pictures:Map<String, BitmapData> = new Map();
 
 	var town:Null<SwfAsset>;
 
@@ -72,9 +83,8 @@ class Art {
 	var embedded:Bool = false;
 
 	/** `loaded` gets this art once its swf is in: maybe at once, before this constructor returns. */
-	public function new(facade:DBFacade, resources:String, loaded:Art->Void) {
+	public function new(facade:DBFacade, loaded:Art->Void) {
 		this.facade = facade;
-		this.resources = resources;
 		loader = new AssetLoadingComponent(facade);
 		loader.getSwfAsset(DBFacade.buildFullDownloadPath(TOWN_SWF), function(asset:SwfAsset) {
 			town = asset;
@@ -129,11 +139,9 @@ class Art {
 		return matrix.filter;
 	}
 
-	/** The mod's picture of an Ultimate Rampage map, from its corner; false if it has none. */
-	public function mapPicture(map:Int, size:Float, into:Sprite):Bool {
-		if (mapPictures == null)
-			mapPictures = [for (name in Data.UR_MAPS) BitmapData.fromFile(resources + "/maps/" + name + ".png")];
-		var picture = mapPictures[map];
+	/** The picture of a campaign boss or of the Ruins, by constant, from its corner; false if it has none. */
+	public function nodePicture(name:String, size:Float, into:Sprite):Bool {
+		var picture = pictures.get(name);
 		if (picture == null)
 			return false;
 		var image = new Bitmap(picture, PixelSnapping.AUTO, true);
@@ -142,13 +150,8 @@ class Art {
 		return true;
 	}
 
-	/** Lets go of the map pictures and the icons, once the board that showed them closes. */
+	/** Lets go of the icons, once the board that showed them closes. */
 	public function releaseIcons():Void {
-		if (mapPictures != null)
-			for (picture in mapPictures)
-				if (picture != null)
-					picture.dispose();
-		mapPictures = null;
 		if (iconLoader != null)
 			iconLoader.destroy();
 		iconLoader = null;
@@ -187,6 +190,8 @@ class Art {
 	function makeCup(map:SwfAsset):Void {
 		var type:Dynamic = map.getClass(WORLD_MAP);
 		var world:Null<MovieClip> = type == null ? null : cast ASCompat.createInstance(type, []);
+		if (world != null)
+			makePictures(world);
 		var art = world == null ? null : defeatedTrophy(world, 0);
 		if (art == null)
 			return;
@@ -198,6 +203,70 @@ class Art {
 		matrix.scale(scale, scale);
 		matrix.translate(CUP_PIXELS / 2, CUP_PIXELS / 2);
 		cup.draw(art, matrix, null, null, null, true);
+	}
+
+	/** Each campaign boss's icon and the Ruins' pyramid, from the world map, whose nodes have the bosses' constants. */
+	function makePictures(world:MovieClip):Void {
+		var ground:Null<DisplayObjectContainer> = cast world.getChildByName("worldmap");
+		if (ground == null)
+			return;
+		for (item in facade.gameMaster.mapNodeById.toArray()) {
+			var boss:GMMapNode = cast item;
+			if (boss == null || boss.NodeType != GMMapNode.BOSS_NODE_TYPE)
+				continue;
+			var node = named(ground, boss.Constant, 0);
+			var unlocked:Null<DisplayObjectContainer> = node == null ? null : cast node.getChildByName("unlocked");
+			if (unlocked == null || unlocked.numChildren == 0)
+				continue;
+			var icon = unlocked.getChildAt(0);
+			var box = icon.getBounds(icon);
+			pictures.set(boss.Constant, picture(icon, box.x + box.width / 2, box.y + box.height / 2, Math.max(box.width, box.height)));
+		}
+		pictures.set(RUINS, round(picture(ground.getChildAt(0), PYRAMID_X, PYRAMID_Y, PYRAMID_SIDE)));
+	}
+
+	/** The clip called `name` in `box`: the world map keeps its nodes by region. */
+	static function named(box:DisplayObjectContainer, name:String, depth:Int):Null<DisplayObjectContainer> {
+		var found = box.getChildByName(name);
+		if (found != null)
+			return cast found;
+		if (depth < 2)
+			for (i in 0...box.numChildren)
+				if (Std.isOfType(box.getChildAt(i), DisplayObjectContainer)) {
+					var inside = named(cast box.getChildAt(i), name, depth + 1);
+					if (inside != null)
+						return inside;
+				}
+		return null;
+	}
+
+	/** A `side` square of `art` around a point, as an image: drawn four times larger, then halved twice, to stay sharp. */
+	static function picture(art:DisplayObject, x:Float, y:Float, side:Float):BitmapData {
+		var pixels = PICTURE_PIXELS * 4;
+		var image = new BitmapData(pixels, pixels, true, 0);
+		var scale = pixels / side;
+		image.draw(art, new Matrix(scale, 0, 0, scale, pixels / 2 - x * scale, pixels / 2 - y * scale), null, null, null, true);
+		while (pixels > PICTURE_PIXELS) {
+			pixels = pixels >> 1;
+			var half = new BitmapData(pixels, pixels, true, 0);
+			half.draw(image, new Matrix(0.5, 0, 0, 0.5), null, null, null, true);
+			image.dispose();
+			image = half;
+		}
+		return image;
+	}
+
+	/** Cut to a disc with a dark edge, as the bosses' icons have. */
+	static function round(image:BitmapData):BitmapData {
+		var disc = new Sprite();
+		disc.graphics.lineStyle(4, 0x2A1406);
+		disc.graphics.beginBitmapFill(image, null, false, true);
+		disc.graphics.drawCircle(image.width / 2, image.height / 2, image.width / 2 - 3);
+		disc.graphics.endFill();
+		var out = new BitmapData(image.width, image.height, true, 0);
+		out.draw(disc, null, null, null, null, true);
+		image.dispose();
+		return out;
 	}
 
 	static function defeatedTrophy(node:DisplayObject, depth:Int):Null<DisplayObject> {
@@ -362,6 +431,9 @@ class Art {
 		if (cup != null)
 			cup.dispose();
 		cup = null;
+		for (picture in pictures)
+			picture.dispose();
+		pictures = new Map();
 		loader.destroy();
 	}
 }

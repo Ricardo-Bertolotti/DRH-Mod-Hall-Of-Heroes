@@ -182,39 +182,35 @@ class Ui {
 
 	/**
 	 * A row's name to choose: a click picks that row (see `Picks.clicked`). The rows left out are faded.
-	 * `picture`: the map whose picture goes before the name, -1 for none.
+	 * `picture`: whose picture goes before the name (see `Art.nodePicture`).
 	 */
-	public function rowChoice(name:String, y:Float, height:Float, index:Int, picked:Array<Int>, picture:Int, pick:Array<Int>->Void):Void {
+	public function rowChoice(name:String, y:Float, height:Float, index:Int, picked:Array<Int>, picture:String, pick:Array<Int>->Void):Void {
 		if (index % 2 == 0)
 			stripe(y, height);
 		var chosen = picked.indexOf(index) >= 0;
 		var shown = Picks.shows(picked, index);
-		var indent = 8.0;
 		var choice = new Sprite();
 		choice.x = left();
 		choice.y = y;
 		choice.graphics.beginFill(0x000000, 0);
 		choice.graphics.drawRect(0, 0, nameColumn - 4, height);
 		choice.graphics.endFill();
-		if (picture >= 0) {
-			var size = Math.min(height - 4, 30);
-			mapPicture(picture, 4, (height - size) / 2, size, chosen, shown, choice);
-			indent = size + 10;
-		}
+		var size = Math.min(height - 4, 30);
+		nodePicture(picture, 4, (height - size) / 2, size, chosen, shown, choice);
 		clickable(choice, function(ctrl:Bool) pick(Picks.clicked(picked, index, ctrl)));
 		body.addChild(choice);
-		var title = label(name, 12, shown ? (chosen ? WHITE : GOLD) : DIM, left() + indent, nameColumn - indent - 4, y, height);
+		var title = label(name, 12, shown ? (chosen ? WHITE : GOLD) : DIM, left() + size + 10, nameColumn - size - 14, y, height);
 		if (!shown)
 			title.alpha = 0.6;
 	}
 
-	/** A map's picture, edged in gold, brighter when `chosen` and faded when not `shown`. */
-	public function mapPicture(map:Int, x:Float, y:Float, size:Float, chosen:Bool, shown:Bool, into:Sprite):Void {
+	/** A map's or a boss's picture, edged in gold, brighter when `chosen` and faded when not `shown`. */
+	public function nodePicture(name:String, x:Float, y:Float, size:Float, chosen:Bool, shown:Bool, into:Sprite):Void {
 		var picture = new Sprite();
 		picture.x = x;
 		picture.y = y;
 		picture.alpha = shown ? 1 : 0.4;
-		if (art.mapPicture(map, size, picture)) {
+		if (art.nodePicture(name, size, picture)) {
 			picture.graphics.lineStyle(chosen ? 2 : 1, GOLD, chosen ? 1 : 0.5);
 			picture.graphics.drawRect(-0.5, -0.5, size + 1, size + 1);
 		}
