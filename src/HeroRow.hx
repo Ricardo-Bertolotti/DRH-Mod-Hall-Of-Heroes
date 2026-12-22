@@ -18,12 +18,10 @@ class HeroRow {
 
 	public var xp:Int = 0;
 
-	/** XP the current level starts at, and the next level's; -1 when unknown. */
-	public var levelXp:Int = 0;
-
+	/** The XP that fills the current level's bar; -1 when unknown. */
 	public var nextXp:Int = -1;
 
-	/** At the most this ascension allows: more XP is lost, as ascending starts again at level 1. */
+	/** At this ascension's level cap with the bar full: ready to ascend, and more XP is lost. */
 	public var capped:Bool = false;
 
 	public var urTrophies:Array<Bool> = [];

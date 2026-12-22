@@ -2,7 +2,7 @@
   "id": "hall_of_heroes",
   "name": "Hall of Heroes",
   "description": "Every hero's trophies, level and XP on one board, and a guide to the UR kill switches.",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "RB7",
   "api": "1.7.1",
   "entry": "Main",

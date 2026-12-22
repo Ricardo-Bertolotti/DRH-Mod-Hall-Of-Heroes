@@ -8,6 +8,7 @@ import facade.DBFacade;
 import mods.api.Context;
 import mods.api.Mod;
 import mods.api.settings.Flag;
+import mods.api.settings.KeyAction;
 import openfl.display.MovieClip;
 import openfl.display.Sprite;
 import openfl.ui.Keyboard;
@@ -60,6 +61,9 @@ class Main extends Mod {
 	/** Where the button went last, to log only a change. */
 	var inSecondSlot:Bool = false;
 
+	/** The key that opens or closes the board. */
+	var boardKey:KeyAction;
+
 	/** Off: no button in dungeons, only in town. */
 	var dungeonButton:Flag;
 
@@ -72,7 +76,8 @@ class Main extends Mod {
 				placeButton(DUNGEON);
 		});
 		// I opens or closes the board wherever its button shows; the player can rebind it under CONTROLS.
-		ctx.keys.action("board", "Heroes board", "Opens or closes the Hall of Heroes board.", Keyboard.I).onPress(function() {
+		boardKey = ctx.keys.action("board", "Heroes board", "Opens or closes the Hall of Heroes board.", Keyboard.I);
+		boardKey.onPress(function() {
 			if (board != null)
 				closeBoard();
 			else if (buttonClip != null)
@@ -96,7 +101,7 @@ class Main extends Mod {
 	override public function ready(ctx:Context):Void {
 		loadTab();
 		facade = ctx.core.facade;
-		new Art(facade, function(loaded:Art) {
+		new Art(facade, ctx.resources, function(loaded:Art) {
 			art = loaded;
 			placeButton(place);
 		});
@@ -163,7 +168,7 @@ class Main extends Mod {
 		var account = ctx.state.account;
 		if (board != null || art == null || facade == null || account == null)
 			return;
-		board = new Board(facade, art, new Data(facade, account), lastTab, rememberTab, lastView, rememberView, function() board = null);
+		board = new Board(ctx, art, new Data(facade, account), lastTab, rememberTab, lastView, rememberView, boardKey.label, function() board = null);
 	}
 
 	/**

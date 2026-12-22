@@ -85,13 +85,12 @@ class Data {
 		hero.level = owned.level;
 		hero.ascension = info.mAscensionLevel;
 		hero.xp = info.experience;
-		// The game's own reading of its XP table: each entry is the most XP a level holds, so a level starts
-		// one past the entry before it.
+		// The game's own reading of its XP table. At the level cap a hero ascends once that level's bar is full
+		// too (AvatarInfo.canAscend); only XP past it is lost.
 		var gmHero = info.gmHero;
 		var index = gmHero.getLevelIndex(hero.xp, hero.ascension);
-		hero.levelXp = index > 0 ? gmHero.getExpFromIndex(index - 1) : 0;
 		hero.nextXp = gmHero.getExpFromIndex(index);
-		hero.capped = (hero.level : UInt) >= GMHero.maxLevelForAscension(info.mAscensionLevel);
+		hero.capped = (hero.level : UInt) >= GMHero.maxLevelForAscension(info.mAscensionLevel) && hero.xp >= hero.nextXp;
 		// The trophy mask is the hero's for good; the map completion one starts over at each ascension.
 		hero.urTrophies = [for (map in urMaps) map != null && info.hasTrophy(map.BitIndex)];
 		hero.bossTrophies = [for (map in bosses) info.hasTrophy(map.BitIndex)];
@@ -152,9 +151,5 @@ class Data {
 				return o.mPrice + " " + (o.CurrencyType == null || o.CurrencyType == "PREMIUM" ? "GEMS" : o.CurrencyType.toUpperCase());
 		}
 		return "";
-	}
-
-	public static function count(flags:Array<Bool>):Int {
-		return Lambda.count(flags, f -> f);
 	}
 }

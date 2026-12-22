@@ -3,6 +3,7 @@ package mods.hall_of_heroes;
 import brain.assetRepository.AssetLoadingComponent;
 import brain.assetRepository.SwfAsset;
 import brain.uI.UIObject;
+import brain.utils.ColorMatrix;
 import facade.DBFacade;
 import gameMasterDictionary.GMSkin;
 import openfl.display.Bitmap;
@@ -31,6 +32,15 @@ class Art {
 
 	static inline final WORLD_MAP = "Map_2_1";
 
+	static inline final ITEMS_SWF = "Resources/Art2D/Icons/Items/db_icons_items.swf";
+
+	static inline final CHEST = "db_items_chests_legendary";
+
+	static inline final GEMS = "db_items_gems_small";
+
+	/** The chest's own size in its symbol, around the symbol's origin. */
+	static inline final CHEST_BOX = 104.0;
+
 	static inline final CUP_PIXELS = 64;
 
 	static inline final OUTLINE = 0x330000;
@@ -44,6 +54,15 @@ class Art {
 
 	var loader:AssetLoadingComponent;
 
+	/** Loads the hero and kill switch icons, only while a board shows them. */
+	var iconLoader:Null<AssetLoadingComponent>;
+
+	/** The mod's own pictures of the maps, in `Data.UR_MAPS`' order, only while a board shows them. */
+	var mapPictures:Null<Array<Null<BitmapData>>>;
+
+	/** The mod's Resources folder. */
+	var resources:String;
+
 	var town:Null<SwfAsset>;
 
 	var titleFont:String = "_sans";
@@ -53,8 +72,9 @@ class Art {
 	var embedded:Bool = false;
 
 	/** `loaded` gets this art once its swf is in: maybe at once, before this constructor returns. */
-	public function new(facade:DBFacade, loaded:Art->Void) {
+	public function new(facade:DBFacade, resources:String, loaded:Art->Void) {
 		this.facade = facade;
+		this.resources = resources;
 		loader = new AssetLoadingComponent(facade);
 		loader.getSwfAsset(DBFacade.buildFullDownloadPath(TOWN_SWF), function(asset:SwfAsset) {
 			town = asset;
@@ -96,6 +116,43 @@ class Art {
 
 	public function tab():MovieClip
 		return create("UI_prompt_button_extended");
+
+	/** The game's page arrows. */
+	public function pager():Null<MovieClip>
+		return create("pagination_fm");
+
+	/** Turns the green prompt button red, for closing. */
+	public static function red():ColorMatrixFilter {
+		var matrix = new ColorMatrix();
+		matrix.adjustHue(-115);
+		matrix.adjustSaturation(1.5);
+		return matrix.filter;
+	}
+
+	/** The mod's picture of an Ultimate Rampage map, from its corner; false if it has none. */
+	public function mapPicture(map:Int, size:Float, into:Sprite):Bool {
+		if (mapPictures == null)
+			mapPictures = [for (name in Data.UR_MAPS) BitmapData.fromFile(resources + "/maps/" + name + ".png")];
+		var picture = mapPictures[map];
+		if (picture == null)
+			return false;
+		var image = new Bitmap(picture, PixelSnapping.AUTO, true);
+		image.width = image.height = size;
+		into.addChild(image);
+		return true;
+	}
+
+	/** Lets go of the map pictures and the icons, once the board that showed them closes. */
+	public function releaseIcons():Void {
+		if (mapPictures != null)
+			for (picture in mapPictures)
+				if (picture != null)
+					picture.dispose();
+		mapPictures = null;
+		if (iconLoader != null)
+			iconLoader.destroy();
+		iconLoader = null;
+	}
 
 	/**
 	 * The world map's golden trophy, greyed unless `earned`, centred on `into`. Drawn once from a map
@@ -202,19 +259,49 @@ class Art {
 	}
 
 	/**
-	 * An icon of the game's art, `name` in the swf at `file`, fitted to `size`. The loader keeps each swf
-	 * once, so a board opened again reuses what it loaded.
+	 * An icon of the game's art, `name` in the swf at `file`, fitted to `size` and held still.
 	 */
 	public function icon(file:String, name:String, size:Float, into:Sprite):Void {
 		if (file == null || file == "" || name == null || name == "")
 			return;
-		loader.getSwfAsset(DBFacade.buildFullDownloadPath(file), function(asset:SwfAsset) {
+		load(file, name, function(clip:MovieClip) {
+			UIObject.scaleToFit(clip, size);
+			into.addChild(clip);
+		});
+	}
+
+	/** What an Ultimate Rampage run gives, centred on `into`: 0 the legendary chest, 1 the gems, 2 the trophy. */
+	public function goal(which:Int, size:Float, into:Sprite):Void {
+		if (which == 2)
+			trophy(size - 2, into, true);
+		else if (which == 1)
+			load(ITEMS_SWF, GEMS, function(clip:MovieClip) place(clip, size, into));
+		else
+			// Its symbol holds more art beside the chest: scaled on the chest's own box and clipped to it.
+			load(ITEMS_SWF, CHEST, function(clip:MovieClip) {
+				clip.scaleX = clip.scaleY = size / CHEST_BOX;
+				var box = new Sprite();
+				box.graphics.beginFill(0);
+				box.graphics.drawRect(-size / 2, -size / 2, size, size);
+				box.graphics.endFill();
+				into.addChild(clip);
+				into.addChild(box);
+				clip.mask = box;
+				into.cacheAsBitmap = true;
+			});
+	}
+
+	/** Gives `made` a still clip of the game's art, `name` in the swf at `file`, while the board is open. */
+	function load(file:String, name:String, made:MovieClip->Void):Void {
+		if (iconLoader == null)
+			iconLoader = new AssetLoadingComponent(facade);
+		iconLoader.getSwfAsset(DBFacade.buildFullDownloadPath(file), function(asset:SwfAsset) {
 			var type:Dynamic = asset.getClass(name);
 			if (type == null)
 				return;
 			var clip:MovieClip = cast ASCompat.createInstance(type, []);
-			UIObject.scaleToFit(clip, size);
-			into.addChild(clip);
+			still(clip);
+			made(clip);
 		});
 	}
 
@@ -257,6 +344,24 @@ class Art {
 		return type == null ? null : cast ASCompat.createInstance(type, []);
 	}
 
-	public function destroy():Void
+	/** Stops a clip's animation, which would cost every frame the board is open. */
+	static function still(target:DisplayObject):Void {
+		if (Std.isOfType(target, MovieClip)) {
+			var clip:MovieClip = cast target;
+			clip.gotoAndStop(1);
+		}
+		if (Std.isOfType(target, DisplayObjectContainer)) {
+			var box:DisplayObjectContainer = cast target;
+			for (i in 0...box.numChildren)
+				still(box.getChildAt(i));
+		}
+	}
+
+	public function destroy():Void {
+		releaseIcons();
+		if (cup != null)
+			cup.dispose();
+		cup = null;
 		loader.destroy();
+	}
 }
