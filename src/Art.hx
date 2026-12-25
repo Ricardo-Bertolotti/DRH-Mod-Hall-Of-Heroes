@@ -22,7 +22,7 @@ import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
 
 /**
- * The game's own art: from its town swf the popup, its tab and round buttons, its fonts, the hero
+ * The game's own art: from its town swf the popup, its tabs, its fonts, the hero
  * icons, the hero tooltip's blue level star and the friend slot's purple ascension star; from its map
  * swf the world map's golden trophy and the bosses' icons. Layout after Ultimate Records'.
  */
@@ -120,9 +120,6 @@ class Art {
 
 	public function popup():MovieClip
 		return create("popup");
-
-	public function roundButton():MovieClip
-		return create("options_panel_button");
 
 	public function tab():MovieClip
 		return create("UI_prompt_button_extended");

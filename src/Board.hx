@@ -299,7 +299,7 @@ class Board {
 		title.width = Ui.W * 0.7;
 		title.height = 42;
 		title.x = Ui.CX - title.width / 2;
-		title.y = banner.y - 17;
+		title.y = banner.y - 13;
 		title.text = "HALL OF HEROES";
 		title.mouseEnabled = false;
 

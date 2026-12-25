@@ -7,6 +7,7 @@ import gameMasterDictionary.GMHero;
 import gameMasterDictionary.GMInfiniteDungeon;
 import gameMasterDictionary.GMMapNode;
 import gameMasterDictionary.GMOffer;
+import mods.api.Dictionaries;
 import mods.api.account.Account;
 
 /** The heroes, the Ultimate Rampage maps and the bosses, read from the game once the account is in. */
@@ -119,9 +120,9 @@ class Data {
 		}
 		if (detail == null || detail.modifiers == null)
 			return out;
-		var dungeon:GMInfiniteDungeon = cast game.gameMaster.infiniteDungeonsByConstant.itemFor(map.InfiniteDungeon);
+		var dungeon:GMInfiniteDungeon = cast Dictionaries.get(game.gameMaster.infiniteDungeonsByConstant, map.InfiniteDungeon);
 		for (i in 0...detail.modifiers.length) {
-			var modifier:GMDungeonModifier = cast game.gameMaster.dungeonModifierById.itemFor(detail.modifiers[i]);
+			var modifier:GMDungeonModifier = cast Dictionaries.get(game.gameMaster.dungeonModifierById, detail.modifiers[i]);
 			if (modifier == null)
 				continue;
 			out.push(killSwitch(modifier, dungeon != null && i < dungeon.DModFloorStart.length ? (dungeon.DModFloorStart[i] : Int) : 0));

@@ -5,7 +5,7 @@ A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe
 <!-- drh:show -->
 Every hero's trophies, level and experience on one board, and the Ultimate Rampage kill switches.
 
-A round button (level star, trophy, ascension star) under the options button opens the **HALL OF HEROES** board, in town and in dungeons. It sits under Ultimate Records' button when that mod is on. Four tabs, and the board opens on the last one you looked at:
+A round button (level star, trophy, ascension star) under the options button opens the **HALL OF HEROES** board, in town and in dungeons. When more than one mod has a button, they share one MODS button that lists them. Four tabs, and the board opens on the last one you looked at:
 
 - **UR Trophies:** each hero's level, ascension and trophy count on top, then the trophy for each Ultimate Rampage map.
 - **Boss Trophies:** each hero's trophy for each campaign boss. Trophies stay after ascending.
@@ -18,14 +18,22 @@ Double click the board for full screen, and again for normal size. Kill Switches
 
 A hero you have not unlocked yet says so, with its price in the shop.
 
-Setting in MODS: **Dungeon button** (on by default) shows the button in dungeons too; turn it off to keep it in town only.
+In the game's MODS tab you choose where the button shows, in town, in dungeons, in both or nowhere.
 
 In a dungeon, a click on the board never moves or attacks with your hero.
 
-Display only: everything is read from what the game already holds, and nothing is sent to the server. The **I** key opens or closes the board (rebind it under CONTROLS).
+Display only: everything is read from what the game already holds, and nothing is sent to the server. The **I** key opens or closes the board, with the button hidden too (rebind it under CONTROLS).
 <!-- /drh:show -->
 
 ## Changelog
+
+### 2.2.2
+
+- The button is now in the game's own list of mod buttons. You choose where it shows, in town, in dungeons, in both or nowhere. This takes the place of the Dungeon button setting.
+- The I key opens the board even when the button is hidden.
+- The board's saved choices are checked when they are read, and a damaged or altered file is not used.
+- On KILL SWITCHES, BY MAP and BY FLOOR are side by side with ALL under them, and the table sits higher.
+- The title is in the middle of its banner.
 
 ### 2.2.1
 

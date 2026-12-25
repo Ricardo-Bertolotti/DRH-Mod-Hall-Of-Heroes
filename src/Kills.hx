@@ -21,24 +21,26 @@ class Kills {
 
 	static final VIEWS = ["BY MAP", "BY FLOOR", "ALL"];
 
-	/** Their buttons, one under the other: beside the maps by floor, and over the rows in the other views. */
+	/** Their buttons: this week's two side by side, ALL under the middle of them. */
 	static inline final VIEW_TOP = 56.0;
 
 	static inline final VIEW_STEP = 20.0;
 
 	static inline final VIEW_WIDTH = 62.0;
 
+	static inline final VIEW_GAP = 4.0;
+
 	static inline final BY_FLOOR = 1;
 
 	static inline final ALL = 2;
 
 	/** Where the table starts under the board's top; in full screen it is all there is, from its top to its bottom. */
-	static inline final TOP = 100.0;
+	static inline final TOP = 84.0;
 
 	static inline final FULL_TOP = 60.0;
 
 	/** The guide to every one starts lower, under the buttons, and its rows share this height. */
-	static inline final ALL_TOP = 118.0;
+	static inline final ALL_TOP = 100.0;
 
 	static inline final ALL_HEIGHT = 372.0;
 
@@ -84,8 +86,11 @@ class Kills {
 		week.x = ui.left() + 4;
 		week.y = top + 35;
 		ui.texts.addChild(week);
+		var y = ui.line(table(top + (view == ALL ? ALL_TOP : TOP)) + 4);
+		// After the table: by floor, the first map's place to click reaches under ALL.
 		for (v in 0...VIEWS.length) {
-			ui.button(ui.body, VIEWS[v], ui.left() + 4, top + VIEW_TOP + VIEW_STEP * v, VIEW_WIDTH, v == view, function() {
+			var x = ui.left() + 4 + (VIEW_WIDTH + VIEW_GAP) * (v == ALL ? 0.5 : v);
+			ui.button(ui.body, VIEWS[v], x, top + VIEW_TOP + (v == ALL ? VIEW_STEP : 0), VIEW_WIDTH, v == view, function() {
 				if (v == view)
 					return;
 				view = v;
@@ -94,7 +99,6 @@ class Kills {
 			});
 		}
 		var any = Lambda.exists(data.killSwitches, s -> s.length > 0);
-		var y = ui.line(table(top + (view == ALL ? ALL_TOP : TOP)) + 4);
 		ui.notes(y + 4, [
 			view == ALL ? "EVERY KILL SWITCH IN THE GAME, NOT ONLY THIS WEEK'S" : any ? "KILL SWITCHES CHANGE EVERY WEEK: POINT AT ONE TO SEE WHAT IT DOES" : "THE GAME HAS NOT RECEIVED THIS WEEK'S KILL SWITCHES YET"
 		]);
